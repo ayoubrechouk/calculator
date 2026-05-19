@@ -1,0 +1,179 @@
+<style>
+  .calc-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+
+  .calc {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    width: 300px;
+    padding: 20px;
+  }
+
+  .display {
+    background: violet;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 16px 14px 10px;
+    margin-bottom: 16px;
+    text-align: right;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .expr {
+    font-size: 13px;
+    color: var(--color-text-tertiary);
+    min-height: 18px;
+    word-break: break-all;
+  }
+
+  .result {
+    background-color: rgb(116, 12, 116);
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    word-break: break-all;
+    line-height: 1.2;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .btn {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font-size: 16px;
+    font-weight: 400;
+    height: 62px;
+    cursor: pointer;
+    transition: background 0.1s, transform 0.08s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn:hover {
+    background: var(--color-background-primary);
+  }
+
+  .btn:active {
+    transform: scale(0.95);
+  }
+
+  .btn.op {
+    color: var(--color-text-info);
+    font-weight: 500;
+  }
+
+  .btn.action {
+    background: var(--color-background-primary);
+    font-size: 14px;
+  }
+
+  .btn.equals {
+    background: var(--color-text-primary);
+    color: var(--color-background-primary);
+    border-color: transparent;
+    font-size: 20px;
+  }
+
+  .btn.equals:hover {
+    opacity: 0.85;
+  }
+
+  .btn.span2 {
+    grid-column: span 2;
+  }
+</style>
+<div class="calc-wrap">
+  <div class="calc">
+    <div class="display">
+      <div class="expr" id="expr"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="grid">
+      <button class="btn action" onclick="clearAll()">AC</button>
+      <button class="btn action" onclick="toggleSign()">+/−</button>
+      <button class="btn action" onclick="percent()">%</button>
+      <button class="btn op" onclick="setOp('÷')">÷</button>
+
+      <button class="btn" onclick="input('7')">7</button>
+      <button class="btn" onclick="input('8')">8</button>
+      <button class="btn" onclick="input('9')">9</button>
+      <button class="btn op" onclick="setOp('×')">×</button>
+
+      <button class="btn" onclick="input('4')">4</button>
+      <button class="btn" onclick="input('5')">5</button>
+      <button class="btn" onclick="input('6')">6</button>
+      <button class="btn op" onclick="setOp('−')">−</button>
+
+      <button class="btn" onclick="input('1')">1</button>
+      <button class="btn" onclick="input('2')">2</button>
+      <button class="btn" onclick="input('3')">3</button>
+      <button class="btn op" onclick="setOp('+')">+</button>
+
+      <button class="btn span2" onclick="input('0')">0</button>
+      <button class="btn" onclick="dot()">.</button>
+      <button class="btn equals" onclick="calculate()">=</button>
+    </div>
+  </div>
+</div>
+<script>
+  let cur = '0', prev = '', op = '', fresh = false;
+  const R = document.getElementById('result');
+  const E = document.getElementById('expr');
+
+  function display(v) {
+    const s = String(v);
+    R.style.fontSize = s.length > 12 ? '18px' : s.length > 9 ? '24px' : '32px';
+    R.textContent = s;
+  }
+
+  function input(d) {
+    if (fresh) { cur = d; fresh = false; }
+    else cur = cur === '0' ? d : cur + d;
+    display(cur);
+  }
+
+  function dot() {
+    if (fresh) { cur = '0.'; fresh = false; }
+    else if (!cur.includes('.')) cur += '.';
+    display(cur);
+  }
+
+  function setOp(o) {
+    if (op && !fresh) calculate(true);
+    prev = cur; op = o; fresh = true;
+    E.textContent = prev + ' ' + op;
+  }
+
+  function calculate(chain) {
+    if (!op || !prev) return;
+    const a = parseFloat(prev), b = parseFloat(cur);
+    let res;
+    if (op === '+') res = a + b;
+    else if (op === '−') res = a - b;
+    else if (op === '×') res = a * b;
+    else if (op === '÷') res = b === 0 ? 'Error' : a / b;
+    const s = res === 'Error' ? 'Error' : parseFloat(res.toFixed(10)).toString();
+    if (!chain) { E.textContent = prev + ' ' + op + ' ' + cur + ' ='; op = ''; prev = ''; }
+    cur = s; fresh = !chain; display(s);
+  }
+
+  function clearAll() { cur = '0'; prev = ''; op = ''; fresh = false; E.textContent = ''; display('0'); }
+
+  function toggleSign() { cur = String(parseFloat(cur) * -1); display(cur); }
+
+  function percent() { cur = String(parseFloat(cur) / 100); display(cur); }
+</script>
